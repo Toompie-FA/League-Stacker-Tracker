@@ -48,6 +48,8 @@ namespace Stacker_Tracker
 
             stacks = ((double)data._Cs / 4);
 
+            //do objectives stuff here
+
             _PreviousKills = data._Kills;
             return stacks;
         }
