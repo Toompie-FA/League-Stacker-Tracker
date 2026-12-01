@@ -12,7 +12,7 @@ namespace Stacker_Tracker
         int _PreviousKills = 0;
         int _PreviousCs = 0;
         private record GameSnapshot(
-            int _Kills, int _Cs, int _Level, double _Gametime, bool _HasUlt);
+            int _Kills, int _Cs, int _Level, double _Gametime, bool _HasUlt, string _SummonerName);
 
         
         public Form1()
@@ -31,10 +31,34 @@ namespace Stacker_Tracker
         private async void Timer_Tick(object? sender, EventArgs e)
         {
             GameSnapshot snapshot = await GetGameSnapshotAsync();
-            GraphStacks(EstimateStacks(snapshot));
+            CheckCharacter(snapshot);
         }
 
-        private double EstimateStacks(GameSnapshot data)
+        private void CheckCharacter(GameSnapshot data)
+        {            
+            switch ((data._SummonerName).ToLower())
+            {
+                case "smolder":
+                    //GraphStacks();
+                    break;
+                case "bel'veth":
+                    GraphStacks(EstimateBelvethStacks(data));
+                    break;
+                case "nasus":
+                    //GraphStacks();
+                    break;
+                case "viegar":
+                    //GraphStacks();
+                    break;
+                case "shyvana":
+                    //GraphStacks();
+                    break;
+                default:                    
+                    break;
+            }
+        }
+
+        private double EstimateBelvethStacks(GameSnapshot data)
         {
             double stacks = ((double)data._Cs / 4);
             if (data._Kills > _PreviousKills && data._HasUlt == true)
@@ -102,23 +126,27 @@ namespace Stacker_Tracker
                     .Any(ability => ability.GetProperty("abilityId").GetString() == "R" &&
                                     ability.GetProperty("abilityLevel").GetInt32() > 0);
 
+                string _SummonerName = doc.RootElement
+                    .GetProperty("summonerName")
+                    .GetString();
+
                 foreach (JsonElement player in listDoc.RootElement.EnumerateArray())
                 {
                     if (player.GetProperty("riotId").GetString() == _PlayerRiotID)
                     {
-
+                        
                     }
                 }
                 //int _Kills, double _Cs, int _Level, double _Gametime, bool _HasUlt
-                return new GameSnapshot(_Kills, _Cs, _Level, _GameTime, _HasUlt);
+                return new GameSnapshot(_Kills, _Cs, _Level, _GameTime, _HasUlt, _SummonerName);
             }
             catch (HttpRequestException)
             {
-                return new GameSnapshot(0, 0, 0, 0, false);
+                return new GameSnapshot(0, 0, 0, 0, false, string.Empty);
             }
             catch (Exception)
             {
-                return new GameSnapshot(0, 0, 0, 0, false);
+                return new GameSnapshot(0, 0, 0, 0, false, string.Empty);
             }
         }
     }
