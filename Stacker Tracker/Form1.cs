@@ -1,3 +1,4 @@
+using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection.Emit;
 using System.Text.Json;
@@ -11,8 +12,10 @@ namespace Stacker_Tracker
         private readonly System.Windows.Forms.Timer _timer;
         int _PreviousKills = 0;
         int _PreviousCs = 0;
+        double baseAd;
+        double growth;
         private record GameSnapshot(
-            int _Kills, int _Cs, int _Level, double _Gametime, bool _HasUlt, string _SummonerName);
+            int _Kills, int _Cs, int _Level, double _Gametime, bool _HasUlt, string _SummonerName, double _BonusAD);
 
         
         public Form1()
@@ -39,18 +42,28 @@ namespace Stacker_Tracker
             switch ((data._SummonerName).ToLower())
             {
                 case "smolder":
+                    baseAd = 58;
+                    growth = 2.3;
                     //GraphStacks();
                     break;
                 case "bel'veth":
+                    baseAd = 55;
+                    growth = 1.5;
                     GraphStacks(EstimateBelvethStacks(data));
                     break;
                 case "nasus":
+                    baseAd = 67;
+                    growth = 4;
                     //GraphStacks();
                     break;
                 case "viegar":
+                    baseAd = 52;
+                    growth = 2.7;
                     //GraphStacks();
                     break;
                 case "shyvana":
+                    baseAd = 62;
+                    growth = 4;
                     //GraphStacks();
                     break;
                 default:                    
@@ -58,24 +71,39 @@ namespace Stacker_Tracker
             }
         }
 
+        private bool BelvethUltCheck(GameSnapshot data)
+        {
+            if (data._HasUlt == true && data._Kills > _PreviousKills)
+            {
+                return true;
+            }
+            else if (data._HasUlt == false)
+            {
+                return false;
+            }
+            else
+            {
+                return false;
+            }
+        }
+
         private double EstimateBelvethStacks(GameSnapshot data)
         {
-            double stacks = ((double)data._Cs / 4);
-            if (data._Kills > _PreviousKills && data._HasUlt == true)
+            double KillStacks = ((double)data._Cs / 4);
+            if (data._Kills > _PreviousKills && BelvethUltCheck(data) == true)
             {
-                    stacks =+ 2.8;
+                KillStacks = + 2.8;
             }
-            else if (data._Kills > _PreviousKills && data._HasUlt == false)
+            else if (data._Kills > _PreviousKills && BelvethUltCheck(data) == false)
             {
-                stacks =+ 1.8;
+                KillStacks = + 1.8;
             }
 
-            stacks = ((double)data._Cs / 4);
-
+            double stacksBase = ((double)data._Cs / 4);
             //do objectives stuff here
-
             _PreviousKills = data._Kills;
-            return stacks;
+
+            return KillStacks + stacksBase;
         }
 
         private void GraphStacks(double stacks)
@@ -130,6 +158,12 @@ namespace Stacker_Tracker
                     .GetProperty("summonerName")
                     .GetString();
 
+                double _AD = doc.RootElement
+                    .GetProperty("championStats")
+                    .GetProperty("attackDamage")
+                    .GetDouble();
+
+
                 foreach (JsonElement player in listDoc.RootElement.EnumerateArray())
                 {
                     if (player.GetProperty("riotId").GetString() == _PlayerRiotID)
@@ -138,16 +172,23 @@ namespace Stacker_Tracker
                     }
                 }
                 //int _Kills, double _Cs, int _Level, double _Gametime, bool _HasUlt
-                return new GameSnapshot(_Kills, _Cs, _Level, _GameTime, _HasUlt, _SummonerName);
+                return new GameSnapshot(_Kills, _Cs, _Level, _GameTime, _HasUlt, _SummonerName, BonusAD(_AD, _Level));
             }
             catch (HttpRequestException)
             {
-                return new GameSnapshot(0, 0, 0, 0, false, string.Empty);
+                return new GameSnapshot(0, 0, 0, 0, false, string.Empty, 0);
             }
             catch (Exception)
             {
-                return new GameSnapshot(0, 0, 0, 0, false, string.Empty);
+                return new GameSnapshot(0, 0, 0, 0, false, string.Empty, 0);
             }
+        }
+
+        private double BonusAD(double _CurrentAD, int _Level)
+        {
+            double BaseAdAtLevel = baseAd + growth * (_Level - 1) * (0.7025 + 0.0175 * (_Level - 1));
+            double bonusAd = _CurrentAD - BaseAdAtLevel;
+            return bonusAd;
         }
     }
 }
