@@ -56,34 +56,48 @@ namespace Stacker_Tracker
                 case "Smolder":
                     baseAd = 58;
                     growth = 2.3;
+                    this.pictureBox1.Image = Properties.Resources.Smolder;
                     this.Text = "Stacker Tracker - Smolder";
                     //GraphStacks();
                     break;
                 case "bel'veth":
                     baseAd = 55;
                     this.Text = "Stacker Tracker - Bel'Veth";
+                    this.pictureBox1.Image = Properties.Resources.Belveth;
                     growth = 1.5;
                     GraphStacks(EstimateBelvethStacks(data));
                     break;
                 case "nasus":
                     baseAd = 67;
                     growth = 4;
+                    this.pictureBox1.Image = Properties.Resources.Nasus;
                     this.Text = "Stacker Tracker - Nasus";
                     //GraphStacks();
                     break;
-                case "viegar":
+                case "veigar":
                     baseAd = 52;
                     growth = 2.7;
-                    this.Text = "Stacker Tracker - Viegar";
+                    this.pictureBox1.Image = Properties.Resources.Veigar;
+                    this.Text = "Stacker Tracker - Veigar";
                     //GraphStacks();
                     break;
                 case "shyvana":
                     baseAd = 62;
                     growth = 4;
+                    this.pictureBox1.Image = Properties.Resources.Shyvana;
                     this.Text = "Stacker Tracker - Shyvana";
                     //GraphStacks();
                     break;
+                case "sion":
+                    baseAd = 68;
+                    growth = 4;
+                    this.pictureBox1.Image = Properties.Resources.Sion;
+                    this.Text = "Stacker Tracker - Sion";
+                    //GraphStacks();
+                    break;
                 default:
+                    this.pictureBox1.Image = Properties.Resources.LoadingSmall;
+                    this.Text = "Stacker Tracker - Waiting...";
                     break;
             }
         }
@@ -166,12 +180,12 @@ namespace Stacker_Tracker
                     .GetProperty("championStats")
                     .GetProperty("attackDamage")
                     .GetDouble();
-                
+
                 double _MaxHP = doc.RootElement
                     .GetProperty("championStats")
                     .GetProperty("maxHealth")
                     .GetDouble();
-                
+
                 double _CurrentHP = doc.RootElement
                     .GetProperty("championStats")
                     .GetProperty("currentHealth")
@@ -196,7 +210,8 @@ namespace Stacker_Tracker
                     }
                 }
                 //int _Kills, double _Cs, int _Level, double _Gametime, bool _HasUlt
-                return new GameSnapshot(_Kills, _Cs, _Level, _GameTime, _HasUlt, _Champion, BonusAD(_AD, _Level), _CurrentHP, _MaxHP, _AP);
+                return new GameSnapshot(_Kills, _Cs, _Level, _GameTime, _HasUlt,
+                    _Champion, BonusAD(_AD, _Level), _CurrentHP, _MaxHP, _AP);
             }
             catch (Exception ex)
             {
@@ -211,6 +226,16 @@ namespace Stacker_Tracker
             double BaseAdAtLevel = baseAd + growth * (_Level - 1) * (0.7025 + 0.0175 * (_Level - 1));
             double bonusAd = _CurrentAD - BaseAdAtLevel;
             return bonusAd;
+        }
+
+        private void label1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void pictureBox1_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }
