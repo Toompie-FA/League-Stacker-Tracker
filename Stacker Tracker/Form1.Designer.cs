@@ -46,7 +46,7 @@
             // 
             // pictureBox1
             // 
-            pictureBox1.Image = Properties.Resources.loading_symbol_icon_free_png1;
+            pictureBox1.Image = Properties.Resources.LoadingSmall;
             pictureBox1.Location = new Point(12, 10);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(50, 50);
