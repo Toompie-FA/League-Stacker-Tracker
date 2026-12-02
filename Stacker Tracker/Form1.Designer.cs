@@ -45,7 +45,6 @@
             label1.Size = new Size(95, 15);
             label1.TabIndex = 0;
             label1.Text = "Estimated Stacks";
-            label1.Click += label1_Click;
             // 
             // pictureBox1
             // 
@@ -56,17 +55,15 @@
             pictureBox1.SizeMode = PictureBoxSizeMode.StretchImage;
             pictureBox1.TabIndex = 1;
             pictureBox1.TabStop = false;
-            pictureBox1.Click += pictureBox1_Click;
             // 
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(103, 61);
+            label2.Location = new Point(60, 100);
             label2.Name = "label2";
             label2.Size = new Size(98, 15);
             label2.TabIndex = 2;
             label2.Text = "Stack Calculation";
-            label2.Click += label2_Click;
             // 
             // label3
             // 
@@ -85,7 +82,6 @@
             label4.Size = new Size(21, 15);
             label4.TabIndex = 4;
             label4.Text = "CS";
-            label4.Click += label4_Click;
             // 
             // Form1
             // 

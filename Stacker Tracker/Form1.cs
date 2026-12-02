@@ -18,6 +18,11 @@ namespace Stacker_Tracker
         double baseAd;
         double growth;
         double _killStacks;
+        double _ObjStacks;
+        private int _EventsSeen = 0;      // how many events we've already handled
+        private string _PlayerName = ""; // your game name, without the #tag
+        private const double EpicMonsterStacks = 3; // 2 from the takedown + 1 assumed from the Void Coral
+        private const double GrubStacks = 4;
         private record GameSnapshot(
             int _Kills, int _Cs, int _Level, double _Gametime,
             bool _HasUlt, string _SummonerName, double _BonusAD,
@@ -46,6 +51,8 @@ namespace Stacker_Tracker
         private async void Timer_Tick(object? sender, EventArgs e)
         {
             GameSnapshot snapshot = await GetGameSnapshotAsync();
+            if (snapshot._SummonerName == "Bel'Veth")
+                await CheckBelvethObjectiveStacksAsync();
             CheckCharacter(snapshot);
         }
 
@@ -126,21 +133,21 @@ namespace Stacker_Tracker
                 && (data._MaxHP - _PreviousMaxHP > BelvethUltHealth(data)
                     || data._CurrentHP - _PreviousHP > BelvethUltHealth(data));
         }
-
+        
         private double EstimateBelvethStacks(GameSnapshot data)
         {
             int newKills = data._Kills - _PreviousKills;
             if (newKills > 0)
-                _killStacks += newKills * (BelvethUltCheck(data) ? 3 : 2);
+                _killStacks += newKills * (BelvethUltCheck(data) ? 4 : 3);
 
             // save for next tick, AFTER comparing
             _PreviousKills = data._Kills;
             _PreviousMaxHP = data._MaxHP;
             _PreviousHP = data._CurrentHP;
 
-            label2.Text = $"Stack Calculation: {_killStacks:F1} + {data._Cs} / 4.0 = {(_killStacks + data._Cs / 4.0):F1}";
+            label2.Text = $"Stack Calculation: {_killStacks:F1} + {data._Cs} / 4.0 + {_ObjStacks} = {(_killStacks + data._Cs / 4.0 + _ObjStacks):F1}";
             label3.Text = $"CS: {data._Cs}";
-            return _killStacks + data._Cs / 4.0;
+            return _killStacks + data._Cs / 4.0 + _ObjStacks;
         }
 
         private void GraphStacks(double stacks)
@@ -215,6 +222,7 @@ namespace Stacker_Tracker
                 }
                 this.TopMost = true;
                 label4.Text = $"CS: {_Cs}";
+                _PlayerName = _PlayerRiotID.Split('#')[0];
 
                 //int _Kills, double _Cs, int _Level, double _Gametime, bool _HasUlt
                 return new GameSnapshot(_Kills, _Cs, _Level, _GameTime, _HasUlt,
@@ -235,24 +243,50 @@ namespace Stacker_Tracker
             return bonusAd;
         }
 
-        private void label1_Click(object sender, EventArgs e)
+        private async Task CheckBelvethObjectiveStacksAsync()
         {
+            try
+            {
+                string json = await _http.GetStringAsync("https://127.0.0.1:2999/liveclientdata/eventdata");
+                using JsonDocument doc = JsonDocument.Parse(json);
+                JsonElement events = doc.RootElement.GetProperty("Events");
 
-        }
+                int total = events.GetArrayLength();
+                if (total < _EventsSeen) // the list shrank, so a new game started
+                {
+                    _EventsSeen = 0;
+                    _ObjStacks = 0;
+                }
 
-        private void pictureBox1_Click(object sender, EventArgs e)
-        {
+                int index = 0;
+                foreach (JsonElement evt in events.EnumerateArray())
+                {
+                    if (index++ < _EventsSeen) continue; // already handled
 
-        }
+                    string name = evt.GetProperty("EventName").GetString() ?? "";
+                    double stacks = name switch
+                    {
+                        "DragonKill" or "BaronKill" or "HeraldKill" => EpicMonsterStacks,
+                        "HordeKill" => GrubStacks,
+                        _ => 0
+                    };
+                    if (stacks == 0) continue;
 
-        private void label2_Click(object sender, EventArgs e)
-        {
+                    bool iKilled = evt.TryGetProperty("KillerName", out JsonElement killer)
+                        && killer.GetString() == _PlayerName;
+                    bool iAssisted = evt.TryGetProperty("Assisters", out JsonElement assisters)
+                        && assisters.EnumerateArray().Any(a => a.GetString() == _PlayerName);
 
-        }
+                    System.Diagnostics.Debug.WriteLine($"{name}: killer={killer}, me={_PlayerName}");
 
-        private void label4_Click(object sender, EventArgs e)
-        {
-
+                    if (iKilled || iAssisted) _ObjStacks += stacks;
+                }
+                _EventsSeen = total;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Objective check failed: {ex.Message}");
+            }
         }
     }
 }
