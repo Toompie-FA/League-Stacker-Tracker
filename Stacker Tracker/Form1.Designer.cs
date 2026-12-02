@@ -38,7 +38,7 @@
             ClientSize = new Size(775, 434);
             Icon = (Icon)resources.GetObject("$this.Icon");
             Name = "Form1";
-            Text = "Stacker Tracker ";
+            Text = "Stacker Tracker - Waiting...";
             Load += Form1_Load_1;
             ResumeLayout(false);
         }

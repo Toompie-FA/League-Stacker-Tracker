@@ -12,10 +12,15 @@ namespace Stacker_Tracker
         private readonly System.Windows.Forms.Timer _timer;
         int _PreviousKills = 0;
         int _PreviousCs = 0;
+        double _PreviousHP = 0;
+        double _PreviousMaxHP = 0;
         double baseAd;
         double growth;
+        double _killStacks;
         private record GameSnapshot(
-            int _Kills, int _Cs, int _Level, double _Gametime, bool _HasUlt, string _SummonerName, double _BonusAD);
+            int _Kills, int _Cs, int _Level, double _Gametime,
+            bool _HasUlt, string _SummonerName, double _BonusAD,
+            double _CurrentHP, double _MaxHP, double _AP);
 
 
         public Form1()
@@ -27,7 +32,7 @@ namespace Stacker_Tracker
                     msg.RequestUri?.Host == "127.0.0.1"
             };
             _http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(2) };
-            _timer = new System.Windows.Forms.Timer { Interval = 500 };
+            _timer = new System.Windows.Forms.Timer { Interval = 2000 };
             _timer.Tick += Timer_Tick;
 
         }
@@ -83,39 +88,41 @@ namespace Stacker_Tracker
             }
         }
 
+        private double BelvethUltHealth(GameSnapshot data)
+        {
+            switch (data._Level)
+            {
+                case >16:
+                    return 100 + (1.5 * data._BonusAD) + (1.5 * data._AP);
+                case >11:
+                    return 250 + (1.5 * data._BonusAD) + (1.5 * data._AP);
+                case >6:
+                    return 400 + (1.5 * data._BonusAD) + (1.5 * data._AP);
+                default:
+                    return 0;
+            }
+        }
+
         private bool BelvethUltCheck(GameSnapshot data)
         {
-            if (data._HasUlt == true && data._Kills > _PreviousKills)
-            {
-                return true;
-            }
-            else if (data._HasUlt == false)
-            {
-                return false;
-            }
-            else
-            {
-                return false;
-            }
+            return data._HasUlt
+                && data._Kills > _PreviousKills
+                && (data._MaxHP - _PreviousMaxHP > BelvethUltHealth(data)
+                    || data._CurrentHP - _PreviousHP > BelvethUltHealth(data));
         }
 
         private double EstimateBelvethStacks(GameSnapshot data)
         {
-            double KillStacks = ((double)data._Cs / 4);
-            if (data._Kills > _PreviousKills && BelvethUltCheck(data) == true)
-            {
-                KillStacks = +2.8;
-            }
-            else if (data._Kills > _PreviousKills && BelvethUltCheck(data) == false)
-            {
-                KillStacks = +1.8;
-            }
+            int newKills = data._Kills - _PreviousKills;
+            if (newKills > 0)
+                _killStacks += newKills * (BelvethUltCheck(data) ? 2.8 : 1.8);
 
-            double stacksBase = ((double)data._Cs / 4);
-            //do objectives stuff here
+            // save for next tick, AFTER comparing
             _PreviousKills = data._Kills;
+            _PreviousMaxHP = data._MaxHP;
+            _PreviousHP = data._CurrentHP;
 
-            return KillStacks + stacksBase;
+            return _killStacks + data._Cs / 4.0;
         }
 
         private void GraphStacks(double stacks)
@@ -159,7 +166,21 @@ namespace Stacker_Tracker
                     .GetProperty("championStats")
                     .GetProperty("attackDamage")
                     .GetDouble();
+                
+                double _MaxHP = doc.RootElement
+                    .GetProperty("championStats")
+                    .GetProperty("maxHealth")
+                    .GetDouble();
+                
+                double _CurrentHP = doc.RootElement
+                    .GetProperty("championStats")
+                    .GetProperty("currentHealth")
+                    .GetDouble();
 
+                double _AP = doc.RootElement
+                    .GetProperty("championStats")
+                    .GetProperty("abilityPower")
+                    .GetDouble();
 
                 string _Champion = string.Empty;
                 int _Kills = 0, _Cs = 0;
@@ -175,13 +196,13 @@ namespace Stacker_Tracker
                     }
                 }
                 //int _Kills, double _Cs, int _Level, double _Gametime, bool _HasUlt
-                return new GameSnapshot(_Kills, _Cs, _Level, _GameTime, _HasUlt, _Champion, BonusAD(_AD, _Level));
+                return new GameSnapshot(_Kills, _Cs, _Level, _GameTime, _HasUlt, _Champion, BonusAD(_AD, _Level), _CurrentHP, _MaxHP, _AP);
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Snapshot failed: {ex}");
 
-                return new GameSnapshot(0, 0, 0, 0, false, string.Empty, 0);
+                return new GameSnapshot(0, 0, 0, 0, false, string.Empty, 0, 0, 0, 0);
             }
         }
 
