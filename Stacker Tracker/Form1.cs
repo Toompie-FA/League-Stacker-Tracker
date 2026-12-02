@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection.Emit;
 using System.Text.Json;
 using static System.Net.WebRequestMethods;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Stacker_Tracker
 {
@@ -60,35 +61,35 @@ namespace Stacker_Tracker
                     this.Text = "Stacker Tracker - Smolder";
                     //GraphStacks();
                     break;
-                case "bel'veth":
+                case "Bel'Veth":
                     baseAd = 55;
                     this.Text = "Stacker Tracker - Bel'Veth";
                     this.pictureBox1.Image = Properties.Resources.Belveth;
                     growth = 1.5;
                     GraphStacks(EstimateBelvethStacks(data));
                     break;
-                case "nasus":
+                case "Nasus":
                     baseAd = 67;
                     growth = 4;
                     this.pictureBox1.Image = Properties.Resources.Nasus;
                     this.Text = "Stacker Tracker - Nasus";
                     //GraphStacks();
                     break;
-                case "veigar":
+                case "Veigar":
                     baseAd = 52;
                     growth = 2.7;
                     this.pictureBox1.Image = Properties.Resources.Veigar;
                     this.Text = "Stacker Tracker - Veigar";
                     //GraphStacks();
                     break;
-                case "shyvana":
+                case "Shyvana":
                     baseAd = 62;
                     growth = 4;
                     this.pictureBox1.Image = Properties.Resources.Shyvana;
                     this.Text = "Stacker Tracker - Shyvana";
                     //GraphStacks();
                     break;
-                case "sion":
+                case "Sion":
                     baseAd = 68;
                     growth = 4;
                     this.pictureBox1.Image = Properties.Resources.Sion;
@@ -102,6 +103,7 @@ namespace Stacker_Tracker
             }
         }
 
+        //belveth
         private double BelvethUltHealth(GameSnapshot data)
         {
             switch (data._Level)
@@ -129,19 +131,21 @@ namespace Stacker_Tracker
         {
             int newKills = data._Kills - _PreviousKills;
             if (newKills > 0)
-                _killStacks += newKills * (BelvethUltCheck(data) ? 2.8 : 1.8);
+                _killStacks += newKills * (BelvethUltCheck(data) ? 3 : 2);
 
             // save for next tick, AFTER comparing
             _PreviousKills = data._Kills;
             _PreviousMaxHP = data._MaxHP;
             _PreviousHP = data._CurrentHP;
 
+            label2.Text = $"Stack Calculation: {_killStacks:F1} + {data._Cs} / 4.0 = {(_killStacks + data._Cs / 4.0):F1}";
+            label3.Text = $"CS: {data._Cs}";
             return _killStacks + data._Cs / 4.0;
         }
 
         private void GraphStacks(double stacks)
         {
-
+            label1.Text = $"Estimated Stacks: {stacks:F1}";
         }
 
         private async Task<GameSnapshot> GetGameSnapshotAsync()
@@ -209,6 +213,9 @@ namespace Stacker_Tracker
                         break;
                     }
                 }
+                this.TopMost = true;
+                label4.Text = $"CS: {_Cs}";
+
                 //int _Kills, double _Cs, int _Level, double _Gametime, bool _HasUlt
                 return new GameSnapshot(_Kills, _Cs, _Level, _GameTime, _HasUlt,
                     _Champion, BonusAD(_AD, _Level), _CurrentHP, _MaxHP, _AP);
@@ -234,6 +241,16 @@ namespace Stacker_Tracker
         }
 
         private void pictureBox1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label2_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label4_Click(object sender, EventArgs e)
         {
 
         }

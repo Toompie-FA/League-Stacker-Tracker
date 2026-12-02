@@ -118,9 +118,6 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <assembly alias="System.Windows.Forms" name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089" />
-  <data name="LoadingBig" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\loading-symbol-icon-free-png.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
   <data name="Shyvana" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\Shyvana_Scalemail.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
@@ -130,16 +127,25 @@
   <data name="Nasus" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\Nasus_Siphoning_Strike.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="Veigar" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\Veigar_Phenomenal_Evil_Power.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
   <data name="Sion" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\Sion_Soul_Furnace.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="Smolder" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\Smolder_Dragon_Practice.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
-  <data name="Veigar" type="System.Resources.ResXFileRef, System.Windows.Forms">
-    <value>..\Resources\Veigar_Phenomenal_Evil_Power.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
-  </data>
   <data name="LoadingSmall" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\loading-symbol-icon-free-png1.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="LoadingBig" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\loading-symbol-icon-free-png.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="StatTrackerBackground" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\StatTrackerBackground.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
+  </data>
+  <data name="StatTrackerBackground_Redrawn_TrueTransparent" type="System.Resources.ResXFileRef, System.Windows.Forms">
+    <value>..\Resources\StatTrackerBackground_Redrawn_TrueTransparent.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
 </root>

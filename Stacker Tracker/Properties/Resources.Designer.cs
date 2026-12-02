@@ -133,6 +133,26 @@ namespace Stacker_Tracker.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap StatTrackerBackground {
+            get {
+                object obj = ResourceManager.GetObject("StatTrackerBackground", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap StatTrackerBackground_Redrawn_TrueTransparent {
+            get {
+                object obj = ResourceManager.GetObject("StatTrackerBackground_Redrawn_TrueTransparent", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap Veigar {
             get {
                 object obj = ResourceManager.GetObject("Veigar", resourceCulture);
