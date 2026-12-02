@@ -32,7 +32,7 @@ namespace Stacker_Tracker
                     msg.RequestUri?.Host == "127.0.0.1"
             };
             _http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(2) };
-            _timer = new System.Windows.Forms.Timer { Interval = 2000 };
+            _timer = new System.Windows.Forms.Timer { Interval = 1000 };
             _timer.Tick += Timer_Tick;
 
         }
@@ -92,11 +92,11 @@ namespace Stacker_Tracker
         {
             switch (data._Level)
             {
-                case >16:
+                case >= 16:
                     return 100 + (1.5 * data._BonusAD) + (1.5 * data._AP);
-                case >11:
+                case >= 11:
                     return 250 + (1.5 * data._BonusAD) + (1.5 * data._AP);
-                case >6:
+                case >= 6:
                     return 400 + (1.5 * data._BonusAD) + (1.5 * data._AP);
                 default:
                     return 0;
