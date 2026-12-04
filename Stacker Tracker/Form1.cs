@@ -1,4 +1,5 @@
 using System.Buffers.Text;
+using System.Data;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection.Emit;
 using System.Text.Json;
@@ -24,15 +25,19 @@ namespace Stacker_Tracker
         private string _PlayerName = ""; // your game name, without the #tag
         private const double EpicMonsterStacks = 3; // 2 from the takedown + 1 assumed from the Void Coral
         private const double GrubStacks = 7;
+        private int ObjIncrease = 0;
+        private PictureBox[] objBoxes;
         private record GameSnapshot(
             int _Kills, int _Cs, int _Level, double _Gametime,
             bool _HasUlt, string _SummonerName, double _BonusAD,
-            double _CurrentHP, double _MaxHP, double _AP, JsonElement Objs);
+            double _CurrentHP, double _MaxHP, double _AP, List<string> Objs);
 
 
         public Form1()
         {
             InitializeComponent();
+            objBoxes = new[] { ObjIcon1, ObjIcon2, ObjIcon3, ObjIcon4 ,
+            ObjIcon5 , ObjIcon6 , ObjIcon7 , ObjIcon8 , ObjIcon9};
             var handler = new HttpClientHandler
             {
                 ServerCertificateCustomValidationCallback = (msg, cert, chain, errors) =>
@@ -65,42 +70,42 @@ namespace Stacker_Tracker
                 case "Smolder":
                     baseAd = 58;
                     growth = 2.3;
-                    this.pictureBox1.Image = Properties.Resources.Smolder;
+                    this.pictureBox1.Image = Properties.Resources.Stack_Smolder;
                     this.Text = "Stacker Tracker - Smolder";
                     //GraphStacks();
                     break;
                 case "Bel'Veth":
                     baseAd = 55;
                     this.Text = "Stacker Tracker - Bel'Veth";
-                    this.pictureBox1.Image = Properties.Resources.Belveth;
+                    this.pictureBox1.Image = Properties.Resources.Stack_Belveth;
                     growth = 1.5;
                     GraphStacks(EstimateBelvethStacks(data));
                     break;
                 case "Nasus":
                     baseAd = 67;
                     growth = 4;
-                    this.pictureBox1.Image = Properties.Resources.Nasus;
+                    this.pictureBox1.Image = Properties.Resources.Stack_Nasus;
                     this.Text = "Stacker Tracker - Nasus";
                     //GraphStacks();
                     break;
                 case "Veigar":
                     baseAd = 52;
                     growth = 2.7;
-                    this.pictureBox1.Image = Properties.Resources.Veigar;
+                    this.pictureBox1.Image = Properties.Resources.Stack_Veigar;
                     this.Text = "Stacker Tracker - Veigar";
                     //GraphStacks();
                     break;
                 case "Shyvana":
                     baseAd = 62;
                     growth = 4;
-                    this.pictureBox1.Image = Properties.Resources.Shyvana;
+                    this.pictureBox1.Image = Properties.Resources.Stack_Shyvana;
                     this.Text = "Stacker Tracker - Shyvana";
                     //GraphStacks();
                     break;
                 case "Sion":
                     baseAd = 68;
                     growth = 4;
-                    this.pictureBox1.Image = Properties.Resources.Sion;
+                    this.pictureBox1.Image = Properties.Resources.Stack_Sion;
                     this.Text = "Stacker Tracker - Sion";
                     //GraphStacks();
                     break;
@@ -138,7 +143,7 @@ namespace Stacker_Tracker
                 && (data._MaxHP - _PreviousMaxHP > BelvethUltHealth(data)
                     || data._CurrentHP - _PreviousHP > BelvethUltHealth(data));
         }
-        
+
         private double EstimateBelvethStacks(GameSnapshot data)
         {
             int newKills = data._Kills - _PreviousKills;
@@ -153,12 +158,12 @@ namespace Stacker_Tracker
             label2.Text = $"Stack Calculation: {_killStacks:F1} + {data._Cs} / 4.0 + {_ObjStacks} = {(_killStacks + data._Cs / 4.0 + _ObjStacks):F1}";
             label3.Text = $"CS: {data._Cs}";
 
-            if(data._Cs < 0)
+            if (data._Cs < 0)
             {
                 _killStacks = 0;
             }
             return _killStacks + data._Cs / 4.0 + _ObjStacks;
-            
+
         }
 
         private void GraphStacks(double stacks)
@@ -186,7 +191,7 @@ namespace Stacker_Tracker
                     .GetProperty("gameTime")
                     .GetDouble();
 
-                string _PlayerRiotID = doc.RootElement.GetProperty("riotId").GetString();
+                string _PlayerRiotID = doc.RootElement.GetProperty("riotId").GetString() ?? "";
 
                 int _Level = doc.RootElement
                     .GetProperty("level")
@@ -219,9 +224,15 @@ namespace Stacker_Tracker
                     .GetDouble();
 
                 string jsonEvent = await _http.GetStringAsync("https://127.0.0.1:2999/liveclientdata/eventdata");
-                using JsonDocument docEvent = JsonDocument.Parse(jsonEvent);
-                JsonElement events = docEvent.RootElement.GetProperty("Events");
-
+                List<string> events = new();
+                using (JsonDocument docEvent = JsonDocument.Parse(jsonEvent))
+                {
+                    JsonElement eventsElement = docEvent.RootElement.GetProperty("Events");
+                    foreach (JsonElement evt in eventsElement.EnumerateArray())
+                    {
+                        events.Add(evt.GetRawText());
+                    }
+                }
 
 
                 string _Champion = string.Empty;
@@ -249,10 +260,10 @@ namespace Stacker_Tracker
             {
                 System.Diagnostics.Debug.WriteLine($"Snapshot failed: {ex}");
 
-                return new GameSnapshot(0, 0, 0, 0, false, string.Empty, 0, 0, 0, 0, default);
+                return new GameSnapshot(0, 0, 0, 0, false, string.Empty, 0, 0, 0, 0, new List<string>());
             }
         }
-         
+
         private double BonusAD(double _CurrentAD, int _Level)
         {
             double BaseAdAtLevel = baseAd + growth * (_Level - 1) * (0.7025 + 0.0175 * (_Level - 1));
@@ -260,11 +271,39 @@ namespace Stacker_Tracker
             return bonusAd;
         }
 
+        private void ObjIcon(string ObjType)
+        {
+            Image icon = ObjType switch
+            {
+                "Infernal" => Properties.Resources.Obj_Infernal_Drake_Icon,
+                "Mountain" => Properties.Resources.Obj_Mountain_Drake_Icon,
+                "Ocean" => Properties.Resources.Obj_Ocean_Drake_Icon,
+                "Cloud" => Properties.Resources.Obj_Cloud_Drake_Icon,
+                "Hextech" => Properties.Resources.Obj_Hextech_Drake_Icon,
+                "Chemtech" => Properties.Resources.Obj_Chemtech_Drake_Icon,
+                "Elder" => Properties.Resources.Obj_Elder_Dragon_Icon,
+                "Baron" => Properties.Resources.Obj_Baron_Nashor_Icon,
+                "Herald" => Properties.Resources.Obj_Rift_Herald_Icon,
+                "Horde" => Properties.Resources.Obj_Voidgrubs_Icon,
+                _ => null
+            };
+
+            if (icon == null) return; // unknown type
+
+            foreach (PictureBox box in objBoxes)
+            {
+                if (box.Image == null)
+                {
+                box.Image = icon;
+                box.Location = new Point(10, 10); // reset Y position
+                    return; // stop after filling the first free one
+                }
+            }
+        }
+
         private async Task CheckBelvethObjectiveStacksAsync(GameSnapshot data)
         {
-            try
-            {                
-                int total = data.Objs.GetArrayLength();
+                int total = data.Objs.Count;
                 if (total < _EventsSeen) // the list shrank, so a new game started
                 {
                     _EventsSeen = 0;
@@ -272,11 +311,54 @@ namespace Stacker_Tracker
                 }
 
                 int index = 0;
-                foreach (JsonElement evt in data.Objs.EnumerateArray())
+                foreach (string eventJson in data.Objs)
                 {
                     if (index++ < _EventsSeen) continue; // already handled
 
+                    using JsonDocument eventDoc = JsonDocument.Parse(eventJson);
+                    JsonElement evt = eventDoc.RootElement;
                     string name = evt.GetProperty("EventName").GetString() ?? "";
+                    string DragType = evt.GetProperty("DragonType").GetString() ?? "";
+                    switch (name)
+                    {
+                        case "DragonKill":
+                            switch (DragType)
+                            {
+                                case "Infernal":
+                                    ObjIcon("Infernal");
+                                    break;
+                                case "Mountain":
+                                    ObjIcon("Mountain");
+                                    break;
+                                case "Ocean":
+                                    ObjIcon("Ocean");
+                                    break;
+                                case "Cloud":
+                                    ObjIcon("Cloud");
+                                    break;
+                                case "Hextech":
+                                    ObjIcon("Hextech");
+                                    break;
+                                case "Chemtech":
+                                    ObjIcon("Chemtech");
+                                    break;
+                                case "Elder":
+                                    ObjIcon("Elder");
+                                    break;
+                            }
+                            break;
+                        case "BaronKill":
+                            ObjIcon("Baron");
+                            break;
+                        case "HeraldKill":
+                            ObjIcon("Herald");
+                            break;
+                        case "HordeKill":
+                            ObjIcon("Horde");
+                            break;
+                        default:
+                            continue; // not an objective we care about
+                    }
                     double stacks = name switch
                     {
                         "DragonKill" or "BaronKill" or "HeraldKill" => EpicMonsterStacks,
@@ -295,11 +377,13 @@ namespace Stacker_Tracker
                     if (iKilled || iAssisted) _ObjStacks += stacks;
                 }
                 _EventsSeen = total;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Objective check failed: {ex.Message}");
-            }
+            
         }
     }
 }
+
+
+
+
+
+
