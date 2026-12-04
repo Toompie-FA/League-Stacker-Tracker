@@ -63,9 +63,9 @@ namespace Stacker_Tracker.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap Belveth {
+        internal static System.Drawing.Bitmap Kill_Icon {
             get {
-                object obj = ResourceManager.GetObject("Belveth", resourceCulture);
+                object obj = ResourceManager.GetObject("Kill_Icon", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -93,9 +93,9 @@ namespace Stacker_Tracker.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap Nasus {
+        internal static System.Drawing.Bitmap Obj_Baron_Nashor_Icon {
             get {
-                object obj = ResourceManager.GetObject("Nasus", resourceCulture);
+                object obj = ResourceManager.GetObject("Obj_Baron_Nashor_Icon", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -103,9 +103,9 @@ namespace Stacker_Tracker.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap Shyvana {
+        internal static System.Drawing.Bitmap Obj_Chemtech_Drake_Icon {
             get {
-                object obj = ResourceManager.GetObject("Shyvana", resourceCulture);
+                object obj = ResourceManager.GetObject("Obj_Chemtech_Drake_Icon", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -113,9 +113,9 @@ namespace Stacker_Tracker.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap Sion {
+        internal static System.Drawing.Bitmap Obj_Cloud_Drake_Icon {
             get {
-                object obj = ResourceManager.GetObject("Sion", resourceCulture);
+                object obj = ResourceManager.GetObject("Obj_Cloud_Drake_Icon", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -123,9 +123,129 @@ namespace Stacker_Tracker.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap Smolder {
+        internal static System.Drawing.Bitmap Obj_Elder_Dragon_Icon {
             get {
-                object obj = ResourceManager.GetObject("Smolder", resourceCulture);
+                object obj = ResourceManager.GetObject("Obj_Elder_Dragon_Icon", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Obj_Hextech_Drake_Icon {
+            get {
+                object obj = ResourceManager.GetObject("Obj_Hextech_Drake_Icon", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Obj_Infernal_Drake_Icon {
+            get {
+                object obj = ResourceManager.GetObject("Obj_Infernal_Drake_Icon", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Obj_Mountain_Drake_Icon {
+            get {
+                object obj = ResourceManager.GetObject("Obj_Mountain_Drake_Icon", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Obj_Ocean_Drake_Icon {
+            get {
+                object obj = ResourceManager.GetObject("Obj_Ocean_Drake_Icon", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Obj_Rift_Herald_Icon {
+            get {
+                object obj = ResourceManager.GetObject("Obj_Rift_Herald_Icon", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Obj_Voidgrubs_Icon {
+            get {
+                object obj = ResourceManager.GetObject("Obj_Voidgrubs_Icon", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Stack_Belveth {
+            get {
+                object obj = ResourceManager.GetObject("Stack_Belveth", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Stack_Nasus {
+            get {
+                object obj = ResourceManager.GetObject("Stack_Nasus", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Stack_Shyvana {
+            get {
+                object obj = ResourceManager.GetObject("Stack_Shyvana", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Stack_Sion {
+            get {
+                object obj = ResourceManager.GetObject("Stack_Sion", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Stack_Smolder {
+            get {
+                object obj = ResourceManager.GetObject("Stack_Smolder", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap Stack_Veigar {
+            get {
+                object obj = ResourceManager.GetObject("Stack_Veigar", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -146,16 +266,6 @@ namespace Stacker_Tracker.Properties {
         internal static System.Drawing.Bitmap StatTrackerBackground_Redrawn_TrueTransparent {
             get {
                 object obj = ResourceManager.GetObject("StatTrackerBackground_Redrawn_TrueTransparent", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap Veigar {
-            get {
-                object obj = ResourceManager.GetObject("Veigar", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

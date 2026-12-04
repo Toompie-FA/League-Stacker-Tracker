@@ -30,7 +30,7 @@ namespace Stacker_Tracker
         private record GameSnapshot(
             int _Kills, int _Cs, int _Level, double _Gametime,
             bool _HasUlt, string _SummonerName, double _BonusAD,
-            double _CurrentHP, double _MaxHP, double _AP, List<string> Objs);
+            double _CurrentHP, double _MaxHP, double _AP, JsonElement Objs);
 
 
         public Form1()
@@ -224,15 +224,10 @@ namespace Stacker_Tracker
                     .GetDouble();
 
                 string jsonEvent = await _http.GetStringAsync("https://127.0.0.1:2999/liveclientdata/eventdata");
-                List<string> events = new();
-                using (JsonDocument docEvent = JsonDocument.Parse(jsonEvent))
-                {
-                    JsonElement eventsElement = docEvent.RootElement.GetProperty("Events");
-                    foreach (JsonElement evt in eventsElement.EnumerateArray())
-                    {
-                        events.Add(evt.GetRawText());
-                    }
-                }
+                using JsonDocument docEvent = JsonDocument.Parse(jsonEvent);
+                // Clone() so the element stays valid after docEvent is disposed
+                JsonElement events = docEvent.RootElement.GetProperty("Events").Clone();
+
 
 
                 string _Champion = string.Empty;
@@ -260,7 +255,7 @@ namespace Stacker_Tracker
             {
                 System.Diagnostics.Debug.WriteLine($"Snapshot failed: {ex}");
 
-                return new GameSnapshot(0, 0, 0, 0, false, string.Empty, 0, 0, 0, 0, new List<string>());
+                return new GameSnapshot(0, 0, 0, 0, false, string.Empty, 0, 0, 0, 0, default);
             }
         }
 
@@ -294,8 +289,8 @@ namespace Stacker_Tracker
             {
                 if (box.Image == null)
                 {
-                box.Image = icon;
-                box.Location = new Point(10, 10); // reset Y position
+                    box.Image = icon;
+                    box.Location = new Point(box.Location.X + 70, box.Location.Y - 30);
                     return; // stop after filling the first free one
                 }
             }
@@ -303,87 +298,86 @@ namespace Stacker_Tracker
 
         private async Task CheckBelvethObjectiveStacksAsync(GameSnapshot data)
         {
-                int total = data.Objs.Count;
-                if (total < _EventsSeen) // the list shrank, so a new game started
+            // Snapshot failed (default element) or no event list yet
+            if (data.Objs.ValueKind != JsonValueKind.Array) return;
+
+            int total = data.Objs.GetArrayLength();
+            if (total < _EventsSeen) // the list shrank, so a new game started
+            {
+                _EventsSeen = 0;
+                _ObjStacks = 0;
+                foreach (var b in objBoxes) b.Image = null; // clear last game's icons
+            }
+
+            int index = 0;
+            foreach (JsonElement evt in data.Objs.EnumerateArray())
+            {
+                if (index++ < _EventsSeen) continue; // already handled
+
+                string name = evt.GetProperty("EventName").GetString() ?? "";
+                // Only DragonKill events have a DragonType
+                string DragType = evt.TryGetProperty("DragonType", out JsonElement dragProp)
+                    ? dragProp.GetString() ?? ""
+                    : "";
+                switch (name)
                 {
-                    _EventsSeen = 0;
-                    _ObjStacks = 0;
+                    case "DragonKill":
+                        switch (DragType)
+                        {
+                            case "Infernal":
+                                ObjIcon("Infernal");
+                                break;
+                            case "Mountain":
+                                ObjIcon("Mountain");
+                                break;
+                            case "Ocean":
+                                ObjIcon("Ocean");
+                                break;
+                            case "Cloud":
+                                ObjIcon("Cloud");
+                                break;
+                            case "Hextech":
+                                ObjIcon("Hextech");
+                                break;
+                            case "Chemtech":
+                                ObjIcon("Chemtech");
+                                break;
+                            case "Elder":
+                                ObjIcon("Elder");
+                                break;
+                        }
+                        break;
+                    case "BaronKill":
+                        ObjIcon("Baron");
+                        break;
+                    case "HeraldKill":
+                        ObjIcon("Herald");
+                        break;
+                    case "HordeKill":
+                        ObjIcon("Horde");
+                        break;
+                    default:
+                        continue; // not an objective we care about
                 }
-
-                int index = 0;
-                foreach (string eventJson in data.Objs)
+                double stacks = name switch
                 {
-                    if (index++ < _EventsSeen) continue; // already handled
+                    "DragonKill" or "BaronKill" or "HeraldKill" => EpicMonsterStacks,
+                    "HordeKill" => GrubStacks,
+                    _ => 0
+                };
+                if (stacks == 0) continue;
 
-                    using JsonDocument eventDoc = JsonDocument.Parse(eventJson);
-                    JsonElement evt = eventDoc.RootElement;
-                    string name = evt.GetProperty("EventName").GetString() ?? "";
-                    string DragType = evt.GetProperty("DragonType").GetString() ?? "";
-                    switch (name)
-                    {
-                        case "DragonKill":
-                            switch (DragType)
-                            {
-                                case "Infernal":
-                                    ObjIcon("Infernal");
-                                    break;
-                                case "Mountain":
-                                    ObjIcon("Mountain");
-                                    break;
-                                case "Ocean":
-                                    ObjIcon("Ocean");
-                                    break;
-                                case "Cloud":
-                                    ObjIcon("Cloud");
-                                    break;
-                                case "Hextech":
-                                    ObjIcon("Hextech");
-                                    break;
-                                case "Chemtech":
-                                    ObjIcon("Chemtech");
-                                    break;
-                                case "Elder":
-                                    ObjIcon("Elder");
-                                    break;
-                            }
-                            break;
-                        case "BaronKill":
-                            ObjIcon("Baron");
-                            break;
-                        case "HeraldKill":
-                            ObjIcon("Herald");
-                            break;
-                        case "HordeKill":
-                            ObjIcon("Horde");
-                            break;
-                        default:
-                            continue; // not an objective we care about
-                    }
-                    double stacks = name switch
-                    {
-                        "DragonKill" or "BaronKill" or "HeraldKill" => EpicMonsterStacks,
-                        "HordeKill" => GrubStacks,
-                        _ => 0
-                    };
-                    if (stacks == 0) continue;
+                bool iKilled = evt.TryGetProperty("KillerName", out JsonElement killer)
+                    && killer.GetString() == _PlayerName;
+                bool iAssisted = evt.TryGetProperty("Assisters", out JsonElement assisters)
+                    && assisters.EnumerateArray().Any(a => a.GetString() == _PlayerName);
 
-                    bool iKilled = evt.TryGetProperty("KillerName", out JsonElement killer)
-                        && killer.GetString() == _PlayerName;
-                    bool iAssisted = evt.TryGetProperty("Assisters", out JsonElement assisters)
-                        && assisters.EnumerateArray().Any(a => a.GetString() == _PlayerName);
+                System.Diagnostics.Debug.WriteLine($"{name}: killer={killer}, me={_PlayerName}");
 
-                    System.Diagnostics.Debug.WriteLine($"{name}: killer={killer}, me={_PlayerName}");
+                if (iKilled || iAssisted) _ObjStacks += stacks;
+            }
+            _EventsSeen = total;
 
-                    if (iKilled || iAssisted) _ObjStacks += stacks;
-                }
-                _EventsSeen = total;
-            
         }
     }
 }
-
-
-
-
-
-
