@@ -2,6 +2,7 @@ using System.Buffers.Text;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection.Emit;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using static System.Net.WebRequestMethods;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -22,11 +23,11 @@ namespace Stacker_Tracker
         private int _EventsSeen = 0;      // how many events we've already handled
         private string _PlayerName = ""; // your game name, without the #tag
         private const double EpicMonsterStacks = 3; // 2 from the takedown + 1 assumed from the Void Coral
-        private const double GrubStacks = 4;
+        private const double GrubStacks = 7;
         private record GameSnapshot(
             int _Kills, int _Cs, int _Level, double _Gametime,
             bool _HasUlt, string _SummonerName, double _BonusAD,
-            double _CurrentHP, double _MaxHP, double _AP);
+            double _CurrentHP, double _MaxHP, double _AP, JsonElement Objs);
 
 
         public Form1()
@@ -52,7 +53,7 @@ namespace Stacker_Tracker
         {
             GameSnapshot snapshot = await GetGameSnapshotAsync();
             if (snapshot._SummonerName == "Bel'Veth")
-                await CheckBelvethObjectiveStacksAsync();
+                await CheckBelvethObjectiveStacksAsync(snapshot);
             CheckCharacter(snapshot);
         }
 
@@ -106,6 +107,10 @@ namespace Stacker_Tracker
                 default:
                     this.pictureBox1.Image = Properties.Resources.LoadingSmall;
                     this.Text = "Stacker Tracker - Waiting...";
+                    label1.Text = "Waiting";
+                    label2.Text = "Waiting";
+                    label3.Text = "Waiting";
+                    label4.Text = "Waiting";
                     break;
             }
         }
@@ -147,7 +152,13 @@ namespace Stacker_Tracker
 
             label2.Text = $"Stack Calculation: {_killStacks:F1} + {data._Cs} / 4.0 + {_ObjStacks} = {(_killStacks + data._Cs / 4.0 + _ObjStacks):F1}";
             label3.Text = $"CS: {data._Cs}";
+
+            if(data._Cs < 0)
+            {
+                _killStacks = 0;
+            }
             return _killStacks + data._Cs / 4.0 + _ObjStacks;
+            
         }
 
         private void GraphStacks(double stacks)
@@ -207,6 +218,12 @@ namespace Stacker_Tracker
                     .GetProperty("abilityPower")
                     .GetDouble();
 
+                string jsonEvent = await _http.GetStringAsync("https://127.0.0.1:2999/liveclientdata/eventdata");
+                using JsonDocument docEvent = JsonDocument.Parse(jsonEvent);
+                JsonElement events = docEvent.RootElement.GetProperty("Events");
+
+
+
                 string _Champion = string.Empty;
                 int _Kills = 0, _Cs = 0;
                 foreach (JsonElement player in listDoc.RootElement.EnumerateArray())
@@ -226,16 +243,16 @@ namespace Stacker_Tracker
 
                 //int _Kills, double _Cs, int _Level, double _Gametime, bool _HasUlt
                 return new GameSnapshot(_Kills, _Cs, _Level, _GameTime, _HasUlt,
-                    _Champion, BonusAD(_AD, _Level), _CurrentHP, _MaxHP, _AP);
+                    _Champion, BonusAD(_AD, _Level), _CurrentHP, _MaxHP, _AP, events);
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Snapshot failed: {ex}");
 
-                return new GameSnapshot(0, 0, 0, 0, false, string.Empty, 0, 0, 0, 0);
+                return new GameSnapshot(0, 0, 0, 0, false, string.Empty, 0, 0, 0, 0, default);
             }
         }
-
+         
         private double BonusAD(double _CurrentAD, int _Level)
         {
             double BaseAdAtLevel = baseAd + growth * (_Level - 1) * (0.7025 + 0.0175 * (_Level - 1));
@@ -243,15 +260,11 @@ namespace Stacker_Tracker
             return bonusAd;
         }
 
-        private async Task CheckBelvethObjectiveStacksAsync()
+        private async Task CheckBelvethObjectiveStacksAsync(GameSnapshot data)
         {
             try
-            {
-                string json = await _http.GetStringAsync("https://127.0.0.1:2999/liveclientdata/eventdata");
-                using JsonDocument doc = JsonDocument.Parse(json);
-                JsonElement events = doc.RootElement.GetProperty("Events");
-
-                int total = events.GetArrayLength();
+            {                
+                int total = data.Objs.GetArrayLength();
                 if (total < _EventsSeen) // the list shrank, so a new game started
                 {
                     _EventsSeen = 0;
@@ -259,7 +272,7 @@ namespace Stacker_Tracker
                 }
 
                 int index = 0;
-                foreach (JsonElement evt in events.EnumerateArray())
+                foreach (JsonElement evt in data.Objs.EnumerateArray())
                 {
                     if (index++ < _EventsSeen) continue; // already handled
 
