@@ -103,7 +103,7 @@
             // 
             // ObjIcon1
             // 
-            ObjIcon1.Location = new Point(22, 122);
+            ObjIcon1.Location = new Point(22, 123);
             ObjIcon1.Name = "ObjIcon1";
             ObjIcon1.Size = new Size(40, 40);
             ObjIcon1.SizeMode = PictureBoxSizeMode.StretchImage;
@@ -112,7 +112,7 @@
             // 
             // ObjIcon2
             // 
-            ObjIcon2.Location = new Point(22, 122);
+            ObjIcon2.Location = new Point(22, 123);
             ObjIcon2.Name = "ObjIcon2";
             ObjIcon2.Size = new Size(40, 40);
             ObjIcon2.SizeMode = PictureBoxSizeMode.StretchImage;
@@ -121,7 +121,7 @@
             // 
             // ObjIcon9
             // 
-            ObjIcon9.Location = new Point(22, 122);
+            ObjIcon9.Location = new Point(22, 123);
             ObjIcon9.Name = "ObjIcon9";
             ObjIcon9.Size = new Size(40, 40);
             ObjIcon9.SizeMode = PictureBoxSizeMode.StretchImage;
@@ -130,7 +130,7 @@
             // 
             // ObjIcon8
             // 
-            ObjIcon8.Location = new Point(22, 122);
+            ObjIcon8.Location = new Point(22, 123);
             ObjIcon8.Name = "ObjIcon8";
             ObjIcon8.Size = new Size(40, 40);
             ObjIcon8.SizeMode = PictureBoxSizeMode.StretchImage;
@@ -139,7 +139,7 @@
             // 
             // ObjIcon7
             // 
-            ObjIcon7.Location = new Point(22, 122);
+            ObjIcon7.Location = new Point(22, 123);
             ObjIcon7.Name = "ObjIcon7";
             ObjIcon7.Size = new Size(40, 40);
             ObjIcon7.SizeMode = PictureBoxSizeMode.StretchImage;
@@ -148,7 +148,7 @@
             // 
             // ObjIcon6
             // 
-            ObjIcon6.Location = new Point(22, 122);
+            ObjIcon6.Location = new Point(22, 123);
             ObjIcon6.Name = "ObjIcon6";
             ObjIcon6.Size = new Size(40, 40);
             ObjIcon6.SizeMode = PictureBoxSizeMode.StretchImage;
@@ -157,7 +157,7 @@
             // 
             // ObjIcon5
             // 
-            ObjIcon5.Location = new Point(22, 122);
+            ObjIcon5.Location = new Point(22, 123);
             ObjIcon5.Name = "ObjIcon5";
             ObjIcon5.Size = new Size(40, 40);
             ObjIcon5.SizeMode = PictureBoxSizeMode.StretchImage;
@@ -166,17 +166,16 @@
             // 
             // ObjIcon4
             // 
-            ObjIcon4.Location = new Point(22, 122);
+            ObjIcon4.Location = new Point(22, 123);
             ObjIcon4.Name = "ObjIcon4";
             ObjIcon4.Size = new Size(40, 40);
             ObjIcon4.SizeMode = PictureBoxSizeMode.StretchImage;
             ObjIcon4.TabIndex = 20;
             ObjIcon4.TabStop = false;
-            //ObjIcon4.Click += pictureBox10_Click;
             // 
             // ObjIcon3
             // 
-            ObjIcon3.Location = new Point(22, 122);
+            ObjIcon3.Location = new Point(22, 123);
             ObjIcon3.Name = "ObjIcon3";
             ObjIcon3.Size = new Size(40, 40);
             ObjIcon3.SizeMode = PictureBoxSizeMode.StretchImage;

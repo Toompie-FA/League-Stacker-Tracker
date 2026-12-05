@@ -14,23 +14,23 @@ namespace Stacker_Tracker
         private readonly HttpClient _http;
         private readonly System.Windows.Forms.Timer _timer;
         int _PreviousKills = 0;
-        int _PreviousCs = 0;
         double _PreviousHP = 0;
         double _PreviousMaxHP = 0;
+        double _PreviousMana = 0;
         double baseAd;
         double growth;
         double _killStacks;
         double _ObjStacks;
+        double _CsStacks = 0    ;
         private int _EventsSeen = 0;      // how many events we've already handled
         private string _PlayerName = ""; // your game name, without the #tag
         private const double EpicMonsterStacks = 3; // 2 from the takedown + 1 assumed from the Void Coral
-        private const double GrubStacks = 7;
-        private int ObjIncrease = 0;
+        private const double GrubStacks = 2;
         private PictureBox[] objBoxes;
         private record GameSnapshot(
             int _Kills, int _Cs, int _Level, double _Gametime,
             bool _HasUlt, string _SummonerName, double _BonusAD,
-            double _CurrentHP, double _MaxHP, double _AP, JsonElement Objs);
+            double _CurrentHP, double _MaxHP, double _AP, JsonElement Objs, double _CurrentMana);
 
 
         public Form1()
@@ -57,12 +57,10 @@ namespace Stacker_Tracker
         private async void Timer_Tick(object? sender, EventArgs e)
         {
             GameSnapshot snapshot = await GetGameSnapshotAsync();
-            if (snapshot._SummonerName == "Bel'Veth")
-                await CheckBelvethObjectiveStacksAsync(snapshot);
-            CheckCharacter(snapshot);
+            CheckCharacterAsync(snapshot);
         }
 
-        private void CheckCharacter(GameSnapshot data)
+        private async Task CheckCharacterAsync(GameSnapshot data)
         {
             System.Diagnostics.Debug.WriteLine($"Champ: {data._SummonerName}");
             switch (data._SummonerName)
@@ -72,13 +70,14 @@ namespace Stacker_Tracker
                     growth = 2.3;
                     this.pictureBox1.Image = Properties.Resources.Stack_Smolder;
                     this.Text = "Stacker Tracker - Smolder";
-                    //GraphStacks();
+                    GraphStacks(EstimateSmolderStacks(data));
                     break;
                 case "Bel'Veth":
                     baseAd = 55;
                     this.Text = "Stacker Tracker - Bel'Veth";
                     this.pictureBox1.Image = Properties.Resources.Stack_Belveth;
                     growth = 1.5;
+                    await CheckBelvethObjectiveStacksAsync(data);
                     GraphStacks(EstimateBelvethStacks(data));
                     break;
                 case "Nasus":
@@ -120,6 +119,26 @@ namespace Stacker_Tracker
             }
         }
 
+        //smolder
+
+        private double EstimateSmolderStacks(GameSnapshot data)
+        {
+            int newKills = data._Kills - _PreviousKills;
+            if (newKills > 0)
+                _killStacks += newKills * 8;
+
+            if (data._CurrentMana - _PreviousMana > 15)
+                _CsStacks += 1;
+
+            // save for next tick, AFTER comparing
+            _PreviousMana = data._CurrentMana;
+            _PreviousKills = data._Kills;
+            label2.Text = $"Stack Calculation: {_killStacks:F1} + {data._Cs} = {(_killStacks + data._Cs / 4.0):F1}";
+            label3.Text = $"CS: {data._Cs}";
+
+            return _killStacks + _CsStacks;
+        }
+
         //belveth
         private double BelvethUltHealth(GameSnapshot data)
         {
@@ -158,7 +177,7 @@ namespace Stacker_Tracker
             label2.Text = $"Stack Calculation: {_killStacks:F1} + {data._Cs} / 4.0 + {_ObjStacks} = {(_killStacks + data._Cs / 4.0 + _ObjStacks):F1}";
             label3.Text = $"CS: {data._Cs}";
 
-            if (data._Cs < 0)
+            if (data._Cs <= 0)
             {
                 _killStacks = 0;
             }
@@ -223,6 +242,11 @@ namespace Stacker_Tracker
                     .GetProperty("abilityPower")
                     .GetDouble();
 
+                double _CurrentMana = doc.RootElement
+                    .GetProperty("championStats")
+                    .GetProperty("resourceValue")
+                    .GetDouble();
+
                 string jsonEvent = await _http.GetStringAsync("https://127.0.0.1:2999/liveclientdata/eventdata");
                 using JsonDocument docEvent = JsonDocument.Parse(jsonEvent);
                 // Clone() so the element stays valid after docEvent is disposed
@@ -249,13 +273,13 @@ namespace Stacker_Tracker
 
                 //int _Kills, double _Cs, int _Level, double _Gametime, bool _HasUlt
                 return new GameSnapshot(_Kills, _Cs, _Level, _GameTime, _HasUlt,
-                    _Champion, BonusAD(_AD, _Level), _CurrentHP, _MaxHP, _AP, events);
+                    _Champion, BonusAD(_AD, _Level), _CurrentHP, _MaxHP, _AP, events, _CurrentMana);
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Snapshot failed: {ex}");
 
-                return new GameSnapshot(0, 0, 0, 0, false, string.Empty, 0, 0, 0, 0, default);
+                return new GameSnapshot(0, 0, 0, 0, false, string.Empty, 0, 0, 0, 0, default, 0);
             }
         }
 
