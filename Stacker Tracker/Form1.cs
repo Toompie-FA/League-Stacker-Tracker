@@ -44,7 +44,7 @@ namespace Stacker_Tracker
                     msg.RequestUri?.Host == "127.0.0.1"
             };
             _http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(2) };
-            _timer = new System.Windows.Forms.Timer { Interval = 1000 };
+            _timer = new System.Windows.Forms.Timer { Interval = 50 };
             _timer.Tick += Timer_Tick;
 
         }
@@ -127,16 +127,18 @@ namespace Stacker_Tracker
             if (newKills > 0)
                 _killStacks += newKills * 8;
 
-            if (data._CurrentMana - _PreviousMana > 15)
+            if (data._CurrentMana - _PreviousMana > 13
+                )
                 _CsStacks += 1;
 
+            label4.Text = $"PMana: {_PreviousMana.ToString()}";
+            label3.Text = $"CMana: {data._CurrentMana.ToString()}";
             // save for next tick, AFTER comparing
             _PreviousMana = data._CurrentMana;
             _PreviousKills = data._Kills;
             label2.Text = $"Stack Calculation: {_killStacks:F1} + {data._Cs} = {(_killStacks + data._Cs / 4.0):F1}";
-            label3.Text = $"CS: {data._Cs}";
-
-            return _killStacks + _CsStacks;
+            //_killStacks + data._Cs * 1.2
+            return _CsStacks;
         }
 
         //belveth
@@ -290,8 +292,10 @@ namespace Stacker_Tracker
             return bonusAd;
         }
 
+        int _XSlot = 0;
         private void ObjIcon(string ObjType)
         {
+            
             Image icon = ObjType switch
             {
                 "Infernal" => Properties.Resources.Obj_Infernal_Drake_Icon,
@@ -314,7 +318,8 @@ namespace Stacker_Tracker
                 if (box.Image == null)
                 {
                     box.Image = icon;
-                    box.Location = new Point(box.Location.X + 70, box.Location.Y - 30);
+                    box.Location = new Point(70 + _XSlot * 70, 30);
+                    _XSlot++;
                     return; // stop after filling the first free one
                 }
             }
