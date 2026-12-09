@@ -99,14 +99,14 @@ namespace Stacker_Tracker
                     growth = 4;
                     this.pictureBox1.Image = Properties.Resources.Stack_Shyvana;
                     this.Text = "Stacker Tracker - Shyvana";
-                    //GraphStacks();
+                    GraphStacks(EstimateShyvanaStacks(data));
                     break;
                 case "Sion":
                     baseAd = 68;
                     growth = 4;
                     this.pictureBox1.Image = Properties.Resources.Stack_Sion;
                     this.Text = "Stacker Tracker - Sion";
-                    //GraphStacks();
+                    GraphStacks(EstimateSionStacks(data));
                     break;
                 default:
                     this.pictureBox1.Image = Properties.Resources.LoadingSmall;
@@ -117,6 +117,38 @@ namespace Stacker_Tracker
                     label4.Text = "Waiting";
                     break;
             }
+        }
+
+        //shyvana
+        private double EstimateShyvanaStacks(GameSnapshot data)
+        {
+            //3 for kill/obj 1 for camp
+            if (data._Level == 1) return 0;
+            int newKills = data._Kills - _PreviousKills;
+            if (newKills > 0)
+                _killStacks += newKills * 15;
+            return _killStacks + data._Cs * 4;
+        }
+
+        //Veigar
+        private double EstimateVeigarStacks(GameSnapshot data)
+        {
+            //15 for kill/large 4 for cs
+            if (data._Level == 1) return 0;
+            int newKills = data._Kills - _PreviousKills;
+            if (newKills > 0)
+                _killStacks += newKills * 15;
+            return _killStacks + data._Cs * 4;
+        }
+        //sion
+        private double EstimateSionStacks(GameSnapshot data)
+        {
+            //15 for kill/large 4 for cs
+            if (data._Level == 1) return 0;
+            int newKills = data._Kills - _PreviousKills;
+            if (newKills > 0)
+                _killStacks += newKills * 15;            
+            return _killStacks + data._Cs * 4;
         }
 
         //smolder

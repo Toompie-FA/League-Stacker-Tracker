@@ -43,6 +43,7 @@
             ObjIcon5 = new PictureBox();
             ObjIcon4 = new PictureBox();
             ObjIcon3 = new PictureBox();
+            panel1 = new Panel();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ObjIcon1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ObjIcon2).BeginInit();
@@ -53,12 +54,13 @@
             ((System.ComponentModel.ISupportInitialize)ObjIcon5).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ObjIcon4).BeginInit();
             ((System.ComponentModel.ISupportInitialize)ObjIcon3).BeginInit();
+            panel1.SuspendLayout();
             SuspendLayout();
             // 
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(25, 79);
+            label1.Location = new Point(58, 12);
             label1.Name = "label1";
             label1.Size = new Size(95, 15);
             label1.TabIndex = 0;
@@ -77,7 +79,7 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(22, 105);
+            label2.Location = new Point(58, 37);
             label2.Name = "label2";
             label2.Size = new Size(98, 15);
             label2.TabIndex = 2;
@@ -86,7 +88,7 @@
             // label3
             // 
             label3.AutoSize = true;
-            label3.Location = new Point(181, 61);
+            label3.Location = new Point(213, 37);
             label3.Name = "label3";
             label3.Size = new Size(21, 15);
             label3.TabIndex = 3;
@@ -95,7 +97,7 @@
             // label4
             // 
             label4.AutoSize = true;
-            label4.Location = new Point(181, 21);
+            label4.Location = new Point(213, 12);
             label4.Name = "label4";
             label4.Size = new Size(21, 15);
             label4.TabIndex = 4;
@@ -175,12 +177,20 @@
             // 
             // ObjIcon3
             // 
-            ObjIcon3.Location = new Point(22, 123);
+            ObjIcon3.Location = new Point(96, 65);
             ObjIcon3.Name = "ObjIcon3";
             ObjIcon3.Size = new Size(40, 40);
             ObjIcon3.SizeMode = PictureBoxSizeMode.StretchImage;
             ObjIcon3.TabIndex = 21;
             ObjIcon3.TabStop = false;
+            // 
+            // panel1
+            // 
+            panel1.Controls.Add(ObjIcon3);
+            panel1.Location = new Point(0, 58);
+            panel1.Name = "panel1";
+            panel1.Size = new Size(316, 152);
+            panel1.TabIndex = 22;
             // 
             // Form1
             // 
@@ -189,7 +199,6 @@
             BackColor = Color.FromArgb(20, 20, 20);
             BackgroundImageLayout = ImageLayout.Zoom;
             ClientSize = new Size(316, 208);
-            Controls.Add(ObjIcon3);
             Controls.Add(ObjIcon4);
             Controls.Add(ObjIcon5);
             Controls.Add(ObjIcon6);
@@ -203,6 +212,7 @@
             Controls.Add(label2);
             Controls.Add(pictureBox1);
             Controls.Add(label1);
+            Controls.Add(panel1);
             DoubleBuffered = true;
             ForeColor = Color.Coral;
             FormBorderStyle = FormBorderStyle.None;
@@ -224,6 +234,7 @@
             ((System.ComponentModel.ISupportInitialize)ObjIcon5).EndInit();
             ((System.ComponentModel.ISupportInitialize)ObjIcon4).EndInit();
             ((System.ComponentModel.ISupportInitialize)ObjIcon3).EndInit();
+            panel1.ResumeLayout(false);
             ResumeLayout(false);
             PerformLayout();
         }
@@ -252,5 +263,6 @@
         private PictureBox ObjIcon5;
         private PictureBox ObjIcon4;
         private PictureBox ObjIcon3;
+        private Panel panel1;
     }
 }
