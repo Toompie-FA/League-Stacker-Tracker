@@ -77,7 +77,7 @@ namespace Stacker_Tracker
                     this.Text = "Stacker Tracker - Bel'Veth";
                     this.pictureBox1.Image = Properties.Resources.Stack_Belveth;
                     growth = 1.5;
-                    await CheckBelvethObjectiveStacksAsync(data);
+                    await CheckObjectiveAsync(data);
                     GraphStacks(EstimateBelvethStacks(data));
                     break;
                 case "Nasus":
@@ -99,6 +99,7 @@ namespace Stacker_Tracker
                     growth = 4;
                     this.pictureBox1.Image = Properties.Resources.Stack_Shyvana;
                     this.Text = "Stacker Tracker - Shyvana";
+                    await CheckObjectiveAsync(data);
                     GraphStacks(EstimateShyvanaStacks(data));
                     break;
                 case "Sion":
@@ -357,7 +358,7 @@ namespace Stacker_Tracker
             }
         }
 
-        private async Task CheckBelvethObjectiveStacksAsync(GameSnapshot data)
+        private async Task CheckObjectiveAsync(GameSnapshot data)
         {
             // Snapshot failed (default element) or no event list yet
             if (data.Objs.ValueKind != JsonValueKind.Array) return;
@@ -439,6 +440,11 @@ namespace Stacker_Tracker
             }
             _EventsSeen = total;
 
+        }
+
+        private async Task AddObjectiveStacks(GameSnapshot data)
+        {
+            
         }
     }
 }
