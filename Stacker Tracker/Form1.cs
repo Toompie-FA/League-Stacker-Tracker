@@ -24,8 +24,6 @@ namespace Stacker_Tracker
         double _CsStacks = 0    ;
         private int _EventsSeen = 0;      // how many events we've already handled
         private string _PlayerName = ""; // your game name, without the #tag
-        private const double EpicMonsterStacks = 3; // 2 from the takedown + 1 assumed from the Void Coral
-        private const double GrubStacks = 2;
         private PictureBox[] objBoxes;
         private record GameSnapshot(
             int _Kills, int _Cs, int _Level, double _Gametime,
@@ -421,10 +419,10 @@ namespace Stacker_Tracker
                     default:
                         continue; // not an objective we care about
                 }
-                double stacks = name switch
+                double stacks = name switch 
                 {
-                    "DragonKill" or "BaronKill" or "HeraldKill" => EpicMonsterStacks,
-                    "HordeKill" => GrubStacks,
+                    "DragonKill" or "BaronKill" or "HeraldKill" => EpicMonsterStacks(data._SummonerName),
+                    "HordeKill" => GrubStacks(data._SummonerName),
                     _ => 0
                 };
                 if (stacks == 0) continue;
@@ -442,9 +440,28 @@ namespace Stacker_Tracker
 
         }
 
-        private async Task AddObjectiveStacks(GameSnapshot data)
+        private double GrubStacks(string CharName)
         {
-            
+            switch (CharName)
+            {
+                case "Bel'Veth":
+                    return 2;
+                case "Shyvana":
+                    return 1;
+            }
+            return 0;
+        }
+
+        private double EpicMonsterStacks(string CharName)
+        {
+            switch (CharName)
+            {
+                case "Bel'Veth":
+                    return 3;
+                case "Shyvana":
+                    return 3;
+            }
+            return 0;
         }
     }
 }
