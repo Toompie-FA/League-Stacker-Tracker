@@ -83,7 +83,7 @@ namespace Stacker_Tracker
                     growth = 4;
                     this.pictureBox1.Image = Properties.Resources.Stack_Nasus;
                     this.Text = "Stacker Tracker - Nasus";
-                    //GraphStacks();
+                    GraphStacks(EstimateNasusStacks(data));
                     break;
                 case "Veigar":
                     baseAd = 52;
@@ -116,6 +116,17 @@ namespace Stacker_Tracker
                     label4.Text = "Waiting";
                     break;
             }
+        }
+
+        //Nasus
+        private double EstimateNasusStacks(GameSnapshot data)
+        {
+            //3 for kill/obj 1 for camp
+            if (data._Level == 1) return 0;
+            int newKills = data._Kills - _PreviousKills;
+            if (newKills > 0)
+                _killStacks += newKills * 10;
+            return _killStacks + data._Cs * 4.5;                
         }
 
         //shyvana
