@@ -126,6 +126,12 @@ namespace Stacker_Tracker
             if (newKills > 0)
                 _killStacks += newKills * 10;
             _PreviousKills = data._Kills;
+
+            if (data._Cs <= 0)
+            {
+                _killStacks = 0;
+            }
+
             return _killStacks + data._Cs * 4.5;                
         }
 
@@ -137,6 +143,12 @@ namespace Stacker_Tracker
             if (newKills > 0)
                 _killStacks += newKills * 3;
             _PreviousKills = data._Kills;
+
+            if (data._Cs <= 0)
+            {
+                _killStacks = 0;
+            }
+
             return _killStacks + data._Cs / 4;
         }
 
@@ -169,6 +181,12 @@ namespace Stacker_Tracker
             _PreviousMana = data._CurrentMana;
             _PreviousKills = data._Kills;
             //_killStacks + data._Cs * 1.2
+
+            if (data._Cs <= 0)
+            {
+                _killStacks = 0;
+            }
+
             return _CsStacks;
         }
         //sion
@@ -180,6 +198,12 @@ namespace Stacker_Tracker
             if (newKills > 0)
                 _killStacks += newKills * 15;
             _PreviousKills = data._Kills;
+
+            if (data._Cs <= 0)
+            {
+                _killStacks = 0;
+            }
+
             return _killStacks + data._Cs * 4;
         }
 
@@ -208,6 +232,12 @@ namespace Stacker_Tracker
             _PreviousKills = data._Kills;
             label2.Text = $"Stack Calculation: {_killStacks:F1} + {data._Cs} = {(_killStacks + data._Cs / 4.0):F1}";
             //_killStacks + data._Cs * 1.2
+
+            if (data._Cs <= 0)
+            {
+                _killStacks = 0;
+            }
+
             return _CsStacks;
         }
 
