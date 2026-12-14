@@ -402,9 +402,9 @@ namespace Stacker_Tracker
             
             Image icon = ObjType switch
             {
-                "Infernal" => Properties.Resources.Obj_Infernal_Drake_Icon,
-                "Mountain" => Properties.Resources.Obj_Mountain_Drake_Icon,
-                "Ocean" => Properties.Resources.Obj_Ocean_Drake_Icon,
+                "Fire" => Properties.Resources.Obj_Infernal_Drake_Icon,
+                "Earth" => Properties.Resources.Obj_Mountain_Drake_Icon,
+                "Water" => Properties.Resources.Obj_Ocean_Drake_Icon,
                 "Cloud" => Properties.Resources.Obj_Cloud_Drake_Icon,
                 "Hextech" => Properties.Resources.Obj_Hextech_Drake_Icon,
                 "Chemtech" => Properties.Resources.Obj_Chemtech_Drake_Icon,
