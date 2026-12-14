@@ -2,6 +2,7 @@ using System.Buffers.Text;
 using System.Data;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection.Emit;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using static System.Net.WebRequestMethods;
@@ -52,10 +53,15 @@ namespace Stacker_Tracker
             _timer.Start();
         }
 
+        private void GameSummary(int _EStacks, GameSnapshot data)
+        {
+
+        }
+
         private async void Timer_Tick(object? sender, EventArgs e)
         {
             GameSnapshot snapshot = await GetGameSnapshotAsync();
-            CheckCharacterAsync(snapshot);
+            await CheckCharacterAsync(snapshot);
         }
 
         private async Task CheckCharacterAsync(GameSnapshot data)
@@ -180,14 +186,13 @@ namespace Stacker_Tracker
             // save for next tick, AFTER comparing
             _PreviousMana = data._CurrentMana;
             _PreviousKills = data._Kills;
-            //_killStacks + data._Cs * 1.2
 
             if (data._Cs <= 0)
             {
                 _killStacks = 0;
             }
 
-            return _CsStacks;
+            return _killStacks + data._Cs * 1.2;
         }
         //sion
         private double EstimateSionStacks(GameSnapshot data)
@@ -231,14 +236,13 @@ namespace Stacker_Tracker
             // save for next tick, AFTER comparing
             _PreviousKills = data._Kills;
             label2.Text = $"Stack Calculation: {_killStacks:F1} + {data._Cs} = {(_killStacks + data._Cs / 4.0):F1}";
-            //_killStacks + data._Cs * 1.2
 
             if (data._Cs <= 0)
             {
                 _killStacks = 0;
             }
 
-            return _CsStacks;
+            return _killStacks + data._Cs * 1.2;
         }
 
         //belveth
