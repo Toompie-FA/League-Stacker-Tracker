@@ -42,7 +42,7 @@ namespace Stacker_Tracker
                     msg.RequestUri?.Host == "127.0.0.1"
             };
             _http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(2) };
-            _timer = new System.Windows.Forms.Timer { Interval = 50 };
+            _timer = new System.Windows.Forms.Timer { Interval = 200 };
             _timer.Tick += Timer_Tick;
 
         }
@@ -122,10 +122,10 @@ namespace Stacker_Tracker
         private double EstimateNasusStacks(GameSnapshot data)
         {
             //3 for kill/obj 1 for camp
-            if (data._Level == 1) return 0;
             int newKills = data._Kills - _PreviousKills;
             if (newKills > 0)
                 _killStacks += newKills * 10;
+            _PreviousKills = data._Kills;
             return _killStacks + data._Cs * 4.5;                
         }
 
@@ -133,11 +133,11 @@ namespace Stacker_Tracker
         private double EstimateShyvanaStacks(GameSnapshot data)
         {
             //3 for kill/obj 1 for camp
-            if (data._Level == 1) return 0;
             int newKills = data._Kills - _PreviousKills;
             if (newKills > 0)
-                _killStacks += newKills * 15;
-            return _killStacks + data._Cs * 4;
+                _killStacks += newKills * 3;
+            _PreviousKills = data._Kills;
+            return _killStacks + data._Cs / 4;
         }
 
         //Veigar
@@ -178,7 +178,8 @@ namespace Stacker_Tracker
             if (data._Level == 1) return 0;
             int newKills = data._Kills - _PreviousKills;
             if (newKills > 0)
-                _killStacks += newKills * 15;            
+                _killStacks += newKills * 15;
+            _PreviousKills = data._Kills;
             return _killStacks + data._Cs * 4;
         }
 
@@ -192,10 +193,6 @@ namespace Stacker_Tracker
                 int newKills = data._Kills - _PreviousKills;
                 if (newKills > 0)
                     _killStacks += newKills * 8;
-
-                if (data._CurrentMana - _PreviousMana > 13
-                    )
-                    _CsStacks += 1;
             }
             else if (data._Level >= 9)
             {
@@ -203,17 +200,11 @@ namespace Stacker_Tracker
                 int newKills = data._Kills - _PreviousKills;
                 if (newKills > 0)
                     _killStacks += newKills * 8;
-
-                if (data._CurrentMana - _PreviousMana > 13
-                    )
-                    _CsStacks += 1;
             }
 
 
             label4.Text = $"PMana: {_PreviousMana.ToString()}";
-            label3.Text = $"CMana: {data._CurrentMana.ToString()}";
             // save for next tick, AFTER comparing
-            _PreviousMana = data._CurrentMana;
             _PreviousKills = data._Kills;
             label2.Text = $"Stack Calculation: {_killStacks:F1} + {data._Cs} = {(_killStacks + data._Cs / 4.0):F1}";
             //_killStacks + data._Cs * 1.2
