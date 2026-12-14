@@ -90,7 +90,7 @@ namespace Stacker_Tracker
                     growth = 2.7;
                     this.pictureBox1.Image = Properties.Resources.Stack_Veigar;
                     this.Text = "Stacker Tracker - Veigar";
-                    //GraphStacks();
+                    GraphStacks(EstimateVeigarStacks(data));
                     break;
                 case "Shyvana":
                     baseAd = 62;
@@ -132,12 +132,33 @@ namespace Stacker_Tracker
         //Veigar
         private double EstimateVeigarStacks(GameSnapshot data)
         {
-            //15 for kill/large 4 for cs
-            if (data._Level == 1) return 0;
-            int newKills = data._Kills - _PreviousKills;
-            if (newKills > 0)
-                _killStacks += newKills * 15;
-            return _killStacks + data._Cs * 4;
+            if (data._Level < 9)
+            {
+                //less stacks with 
+                int newKills = data._Kills - _PreviousKills;
+                if (newKills > 0)
+                    _killStacks += newKills * 8;
+
+                if (data._CurrentMana - _PreviousMana > 13
+                    )
+                    _CsStacks += 1;
+            }
+            else if (data._Level >= 9)
+            {
+                //later level more cs with q
+                int newKills = data._Kills - _PreviousKills;
+                if (newKills > 0)
+                    _killStacks += newKills * 8;
+
+                if (data._CurrentMana - _PreviousMana > 13
+                    )
+                    _CsStacks += 1;
+            }
+            // save for next tick, AFTER comparing
+            _PreviousMana = data._CurrentMana;
+            _PreviousKills = data._Kills;
+            //_killStacks + data._Cs * 1.2
+            return _CsStacks;
         }
         //sion
         private double EstimateSionStacks(GameSnapshot data)
@@ -154,13 +175,29 @@ namespace Stacker_Tracker
 
         private double EstimateSmolderStacks(GameSnapshot data)
         {
-            int newKills = data._Kills - _PreviousKills;
-            if (newKills > 0)
-                _killStacks += newKills * 8;
+            if (data._Level < 9)
+            {
+                //less stacks with 
+                int newKills = data._Kills - _PreviousKills;
+                if (newKills > 0)
+                    _killStacks += newKills * 8;
 
-            if (data._CurrentMana - _PreviousMana > 13
-                )
-                _CsStacks += 1;
+                if (data._CurrentMana - _PreviousMana > 13
+                    )
+                    _CsStacks += 1;
+            }
+            else if (data._Level >= 9)
+            {
+                //later level more cs with q
+                int newKills = data._Kills - _PreviousKills;
+                if (newKills > 0)
+                    _killStacks += newKills * 8;
+
+                if (data._CurrentMana - _PreviousMana > 13
+                    )
+                    _CsStacks += 1;
+            }
+
 
             label4.Text = $"PMana: {_PreviousMana.ToString()}";
             label3.Text = $"CMana: {data._CurrentMana.ToString()}";
@@ -200,7 +237,7 @@ namespace Stacker_Tracker
         {
             int newKills = data._Kills - _PreviousKills;
             if (newKills > 0)
-                _killStacks += newKills * (BelvethUltCheck(data) ? 4 : 3);
+                _killStacks += newKills * (BelvethUltCheck(data) ? 3 : 2);
 
             // save for next tick, AFTER comparing
             _PreviousKills = data._Kills;
