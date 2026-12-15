@@ -1,6 +1,7 @@
 using System.Buffers.Text;
 using System.Data;
 using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.Eventing.Reader;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
@@ -22,7 +23,8 @@ namespace Stacker_Tracker
         double growth;
         double _killStacks;
         double _ObjStacks;
-        double _CsStacks = 0    ;
+        private bool _GameActive; // whether the game is currently active
+        double _CsStacks = 0;
         private int _EventsSeen = 0;      // how many events we've already handled
         private string _PlayerName = ""; // your game name, without the #tag
         private PictureBox[] objBoxes;
@@ -50,6 +52,7 @@ namespace Stacker_Tracker
 
         private void Form1_Load_1(object sender, EventArgs e)
         {
+            _GameActive = false;
             _timer.Start();
         }
 
@@ -377,13 +380,26 @@ namespace Stacker_Tracker
                 label4.Text = $"CS: {_Cs}";
                 _PlayerName = _PlayerRiotID.Split('#')[0];
 
+                _GameActive = true;
+
                 //int _Kills, double _Cs, int _Level, double _Gametime, bool _HasUlt
                 return new GameSnapshot(_Kills, _Cs, _Level, _GameTime, _HasUlt,
                     _Champion, BonusAD(_AD, _Level), _CurrentHP, _MaxHP, _AP, events, _CurrentMana);
             }
             catch (Exception ex)
             {
+                if (!_GameActive)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Snapshot failed: {ex}");
+
+                    return new GameSnapshot(0, 0, 0, 0, false, string.Empty, 0, 0, 0, 0, default, 0);
+                }
+                else if (_GameActive)
+                {
+                    //GameSummary();
+                }
                 System.Diagnostics.Debug.WriteLine($"Snapshot failed: {ex}");
+                
 
                 return new GameSnapshot(0, 0, 0, 0, false, string.Empty, 0, 0, 0, 0, default, 0);
             }
