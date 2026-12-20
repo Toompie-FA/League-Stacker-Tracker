@@ -118,14 +118,19 @@ namespace Stacker_Tracker
                     GraphStacks(EstimateSionStacks(data));
                     break;
                 default:
-                    this.pictureBox1.Image = Properties.Resources.LoadingSmall;
-                    this.Text = "Stacker Tracker - Waiting...";
-                    label1.Text = "Waiting";
-                    label2.Text = "Waiting";
-                    label3.Text = "Waiting";
-                    label4.Text = "Waiting";
+                    SetNotGame();
                     break;
             }
+        }
+
+        private void SetNotGame()
+        {
+            this.pictureBox1.Image = Properties.Resources.LoadingSmall;
+            this.Text = "Stacker Tracker - Waiting...";
+            label1.Text = "Waiting";
+            label2.Text = "Waiting";
+            label3.Text = "Waiting";
+            label4.Text = "Waiting";
         }
 
         //Nasus
