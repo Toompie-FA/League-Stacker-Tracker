@@ -22,6 +22,7 @@ namespace Stacker_Tracker
         double _PreviousMana = 0;
         double baseAd;
         double growth;
+        double PreGameTime = 20;
         double _killStacks;
         double _ObjStacks;
         private bool _GameActive; // whether the game is currently active
@@ -142,7 +143,7 @@ namespace Stacker_Tracker
                 _killStacks += newKills * 10;
             _PreviousKills = data._Kills;
 
-            if (data._Cs <= 0)
+            if (data._Gametime > PreGameTime)
             {
                 _killStacks = 0;
             }
@@ -159,7 +160,7 @@ namespace Stacker_Tracker
                 _killStacks += newKills * 3;
             _PreviousKills = data._Kills;
 
-            if (data._Cs <= 0)
+            if (data._Gametime > PreGameTime)
             {
                 _killStacks = 0;
             }
@@ -196,7 +197,7 @@ namespace Stacker_Tracker
             _PreviousMana = data._CurrentMana;
             _PreviousKills = data._Kills;
 
-            if (data._Cs <= 0)
+            if (data._Gametime > PreGameTime)
             {
                 _killStacks = 0;
             }
@@ -213,7 +214,7 @@ namespace Stacker_Tracker
                 _killStacks += newKills * 15;
             _PreviousKills = data._Kills;
 
-            if (data._Cs <= 0)
+            if (data._Gametime > PreGameTime)
             {
                 _killStacks = 0;
             }
@@ -246,8 +247,8 @@ namespace Stacker_Tracker
             _PreviousKills = data._Kills;
             label2.Text = $"Stack Calculation: {_killStacks:F1} + {data._Cs} = {(_killStacks + data._Cs / 4.0):F1}";
 
-            if (data._Cs <= 0)
-            {
+            if (data._Gametime > PreGameTime)
+            {                
                 _killStacks = 0;
             }
 
