@@ -47,7 +47,7 @@ namespace Stacker_Tracker
                     msg.RequestUri?.Host == "127.0.0.1"
             };
             _http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(2) };
-            _timer = new System.Windows.Forms.Timer { Interval = 200 };
+            _timer = new System.Windows.Forms.Timer { Interval = 500 };
             _timer.Tick += Timer_Tick;
 
         }
