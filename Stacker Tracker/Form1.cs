@@ -231,7 +231,7 @@ namespace Stacker_Tracker
                 //less stacks with 
                 int newKills = data._Kills - _PreviousKills;
                 if (newKills > 0)
-                    _killStacks += newKills * 8;
+                    _killStacks += newKills * 12;
             }
             else if (data._Level >= 9)
             {
@@ -245,7 +245,7 @@ namespace Stacker_Tracker
             label4.Text = $"PMana: {_PreviousMana.ToString()}";
             // save for next tick, AFTER comparing
             _PreviousKills = data._Kills;
-            label2.Text = $"Stack Calculation: {_killStacks:F1} + {data._Cs} = {(_killStacks + data._Cs / 4.0):F1}";
+            label2.Text = $"Stack Calculation: {_killStacks:F1} + {data._Cs} = {(_killStacks + data._Cs * 1.2):F1}";
 
             if (data._Gametime > PreGameTime)
             {                
